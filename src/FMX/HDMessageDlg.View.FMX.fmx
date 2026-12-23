@@ -73,7 +73,7 @@ object HDMessageDlgFMX: THDMessageDlgFMX
           Size.PlatformDefault = False
           TabOrder = 0
           object PathIconSVG: TPath
-            Align = Client
+            Align = Center
             Fill.Color = xFF9C3D10
             Margins.Left = 8.000000000000000000
             Margins.Top = 2.000000000000000000
@@ -109,21 +109,30 @@ object HDMessageDlgFMX: THDMessageDlgFMX
             Text = 'lbl_Question'
             TabOrder = 0
           end
-          object lbl_BodyMessage: TLabel
+          object ScrollBody: TVertScrollBox
             Align = Client
-            StyledSettings = []
             Margins.Left = 5.000000000000000000
             Margins.Top = 2.000000000000000000
             Margins.Right = 10.000000000000000000
             Size.Width = 413.000000000000000000
             Size.Height = 68.000000000000000000
             Size.PlatformDefault = False
-            TextSettings.Font.Family = 'Neo Sans Std'
-            TextSettings.Font.Size = 13.000000000000000000
-            TextSettings.FontColor = xFF555962
-            TextSettings.VertAlign = Leading
-            Text = 'lbl_BodyMessage'
             TabOrder = 1
+            Viewport.Width = 413.000000000000000000
+            Viewport.Height = 68.000000000000000000
+            object lbl_BodyMessage: TLabel
+              Align = Top
+              StyledSettings = []
+              Size.Width = 413.000000000000000000
+              Size.Height = 68.000000000000000000
+              Size.PlatformDefault = False
+              TextSettings.Font.Family = 'Neo Sans Std'
+              TextSettings.Font.Size = 13.000000000000000000
+              TextSettings.FontColor = xFF555962
+              TextSettings.VertAlign = Leading
+              Text = 'lbl_BodyMessage'
+              TabOrder = 0
+            end
           end
           object LayoutButtons: TLayout
             Align = Bottom

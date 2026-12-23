@@ -29,6 +29,7 @@ type
     LayoutIMG         : TLayout;
     LayoutMessage     : TLayout;
     lbl_Question      : TLabel;
+    ScrollBody        : TVertScrollBox;
     lbl_BodyMessage   : TLabel;
     LayoutButtons     : TLayout;
     LayoutYes         : TLayout;
@@ -68,6 +69,11 @@ type
     procedure SetupQuestion;
     procedure ConfirmNo;
     procedure ConfirmYes;
+    function  TextHeight(ALabel: TLabel; const AText: string; AWidth: Single): Single;
+    function  ScrollByKey(AKey: Word): Boolean;
+  public
+    // Ajusta a altura ao texto. Chamar antes de mostrar, para a janela ja nascer centralizada
+    procedure AdjustHeight;
   published
     property MsgTitle         : string      read FMsgTitle         write SetMsgTitle;
     property MsgQuestion      : string      read FMsgQuestion      write SetMsgQuestion;
@@ -83,9 +89,86 @@ type
 implementation
 
 uses
-  HDMessageDlg.Consts;
+  FMX.TextLayout,
+  HDMessageDlg.Consts,
+  System.Math,
+  System.Types;
+
+const
+  cMAX_SCREEN = 0.7; // altura maxima da janela em relacao a area util do monitor
+  cSCROLLBAR  = 18;  // largura reservada para a barra de rolagem
+  cLINE       = 20;  // rolagem das setas
 
 {$R *.fmx}
+
+function THDMessageDlgFMX.TextHeight(ALabel: TLabel; const AText: string; AWidth: Single): Single;
+var
+  LLayout: TTextLayout;
+begin
+  if AText = '' then Exit(0);
+  LLayout := TTextLayoutManager.DefaultTextLayout.Create;
+  try
+    LLayout.BeginUpdate;
+    try
+      LLayout.Font.Assign(ALabel.TextSettings.Font);
+      LLayout.HorizontalAlign := ALabel.TextSettings.HorzAlign;
+      LLayout.VerticalAlign   := TTextAlign.Leading;
+      LLayout.WordWrap        := True;
+      LLayout.MaxSize         := PointF(AWidth, TTextLayout.MaxLayoutSize.Y);
+      LLayout.Text            := AText;
+    finally
+      LLayout.EndUpdate;
+    end;
+    Result := Ceil(LLayout.Height) + 1;
+  finally
+    LLayout.Free;
+  end;
+end;
+
+procedure THDMessageDlgFMX.AdjustHeight;
+var
+  LFixed, LWidth, LQuestion, LBody: Single;
+  LMax: Integer;
+begin
+  LMax   := Max(ClientHeight, Trunc(Screen.WorkAreaRect.Height * cMAX_SCREEN));
+  LWidth := ClientWidth - LayoutIMG.Width - ScrollBody.Margins.Left - ScrollBody.Margins.Right;
+  // Tudo o que nao e texto: titulo, margens e botoes
+  LFixed := LayoutTop.Height +
+            lbl_Question.Margins.Top  + lbl_Question.Margins.Bottom +
+            ScrollBody.Margins.Top    + ScrollBody.Margins.Bottom +
+            LayoutButtons.Margins.Top + LayoutButtons.Margins.Bottom + LayoutButtons.Height;
+
+  // A pergunta fica no maximo com metade do espaco, para sobrar lugar para o corpo
+  LQuestion := Max(lbl_Question.Height, TextHeight(lbl_Question, FMsgQuestion, LWidth));
+  LQuestion := Min(LQuestion, (LMax - LFixed) / 2);
+  LBody     := TextHeight(lbl_BodyMessage, FMsgBody, LWidth);
+  // Passou do limite: a barra de rolagem aparece e estreita o texto
+  if LFixed + LQuestion + LBody > LMax then
+    LBody := TextHeight(lbl_BodyMessage, FMsgBody, LWidth - cSCROLLBAR);
+
+  lbl_Question.Height    := LQuestion;
+  lbl_BodyMessage.Height := LBody;
+  ClientHeight := EnsureRange(Ceil(LFixed + LQuestion + LBody), ClientHeight, LMax);
+end;
+
+// True = o texto nao coube e a tecla rolou o corpo da mensagem
+function THDMessageDlgFMX.ScrollByKey(AKey: Word): Boolean;
+var
+  LLimit, LStep: Single;
+begin
+  LLimit := lbl_BodyMessage.Height - ScrollBody.Height;
+  Result := LLimit > 0;
+  if not Result then Exit;
+  case AKey of
+    vkUp   : LStep := -cLINE;
+    vkDown : LStep := cLINE;
+    vkPrior: LStep := cLINE - ScrollBody.Height;
+    vkNext : LStep := ScrollBody.Height - cLINE;
+  else
+    Exit(False);
+  end;
+  ScrollBody.ViewportPosition := PointF(0, EnsureRange(ScrollBody.ViewportPosition.Y + LStep, 0, LLimit));
+end;
 
 procedure THDMessageDlgFMX.btnNoClick(Sender: TObject);
 begin
@@ -127,7 +210,11 @@ begin
     Key     := 0;
     KeyChar := #0;
     ConfirmNo;
+    Exit;
   end;
+
+  if ScrollByKey(Key) then
+    Key := 0;
 end;
 
 procedure THDMessageDlgFMX.FormShow(Sender: TObject);

@@ -58,6 +58,12 @@
 | C12 | P4 | Descartado | Formatação: alinhamento de colunas, indentação de 3 espaços nos `try`, ordem dos `uses` (cosmético — v2.0) | `View.FMX.pas:27,29,45`; `HDMessageDlg.pas:57-63,76-82`; `IconsSVG.pas:74` |
 | C13 | P4 | Feito | `Icon()` sem `Result` padrão; adicionado `else Result := ''` para novos enums | `src/HDMessageDlg.IconsSVG.pas:92-103` |
 
+## Backlog — recursos
+
+| ID | P | Status | Item | Local |
+|----|---|--------|------|-------|
+| N01 | P2 | Feito | Janela cresce conforme `MsgQuestion`/`MsgBody` até 70% do monitor e depois rola (`TVertScrollBox`); ícone centralizado (v2.1.0) | `src/FMX/HDMessageDlg.View.FMX.pas` (`AdjustHeight`, `ScrollByKey`) |
+
 ## Backlog — repositório e empacotamento
 
 | ID | P | Status | Item | Local |

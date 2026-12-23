@@ -65,6 +65,14 @@ end;
 
 Idiomas suportados: `lgPortuguese` (padrão), `lgEnglish`. Para novos idiomas, basta incluir um valor em `TLanguage` e os textos correspondentes em `Consts.pas`.
 
+## **Textos longos**
+
+A janela cresce sozinha para mostrar todo o texto de `MsgQuestion` e `MsgBody`. Não é preciso configurar nada.
+
+- A altura vai até 70% da área útil do monitor principal. A largura não muda.
+- Acima disso, o corpo da mensagem ganha rolagem: roda do mouse, barra, setas, PgUp e PgDn.
+- Os botões ficam sempre visíveis.
+
 ## **Tipos de Uso**
 
 #### **Mensagem de Alerta**

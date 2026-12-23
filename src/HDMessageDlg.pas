@@ -50,6 +50,7 @@ begin
   Result.Language         := FLanguage;
   Result.ColorSvgIcon     := FColorSvgIcon;
   Result.ColorBackground := FColorBackground;
+  Result.AdjustHeight;
 end;
 
 function THDMessageDlg.DisplayMessage: IHDMessageDlg;
