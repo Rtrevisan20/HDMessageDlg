@@ -63,6 +63,7 @@
 | ID | P | Status | Item | Local |
 |----|---|--------|------|-------|
 | N01 | P2 | Feito | Janela cresce conforme `MsgQuestion`/`MsgBody` até 70% do monitor e depois rola (`TVertScrollBox`); ícone centralizado (v2.1.0) | `src/FMX/HDMessageDlg.View.FMX.pas` (`AdjustHeight`, `ScrollByKey`) |
+| N02 | P3 | Feito | Ícones próprios nos cinco tipos, um traçado e uma cor cada (v2.1.1) | `src/HDMessageDlg.IconsSVG.pas` |
 
 ## Backlog — repositório e empacotamento
 
